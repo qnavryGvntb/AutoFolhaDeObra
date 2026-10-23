@@ -1,0 +1,127 @@
+Folha de Obra - API HTTP
+========================
+
+Base URL por omissão: http://127.0.0.1:8080
+Prefixo das rotas: /api
+Formato de pedidos com corpo: JSON, Content-Type: application/json
+
+Resposta
+--------
+As respostas bem-sucedidas usam o formato {"data": ..., "error": null}.
+As respostas de erro usam {"data": null, "error": {"code": "...",
+"message": "..."}}. Os pedidos OPTIONS recebem 204 e os cabeçalhos CORS
+permitem qualquer origem. Os corpos dos pedidos têm um limite de 1 MiB.
+
+Rotas e comandos
+----------------
+
+GET /api/health
+  Verifica se o serviço HTTP está disponível. Devolve {"status":"ok"}.
+
+GET /api/clients
+  Lista clientes ativos, ordenados pelo nome. Adicione ?includeDeleted=true
+  (ou =1) para incluir registos eliminados. Cada item inclui clientID,
+  clientName e deleted.
+
+POST /api/clients
+  Cria um cliente. Corpo: {"clientName":"Nome"}. Devolve o clientID e o nome
+  criados (HTTP 201).
+
+DELETE /api/clients/{clientID}
+  Marca o cliente como eliminado; não apaga fisicamente o registo. Devolve o
+  ID e deleted=true. Um registo inexistente ou já eliminado devolve 404.
+
+GET /api/projects
+  Lista projetos ativos, ordenados pelo nome, incluindo o cliente associado e
+  o custo total calculado a partir das entradas. ?includeDeleted=true (ou =1)
+  inclui projetos eliminados. Cada item inclui projectID, clientID,
+  projectName, deleted e totalCost.
+
+POST /api/projects
+  Cria um projeto associado a um cliente ativo. Corpo:
+  {"clientID":1,"projectName":"Obra"}. Devolve os dados criados (HTTP 201).
+
+DELETE /api/projects/{projectID}
+  Marca o projeto como eliminado, sem apagar fisicamente os dados. Registo
+  inexistente ou já eliminado: 404.
+
+GET /api/employees
+  Lista funcionários ativos, por nome. ?includeDeleted=true (ou =1) inclui
+  eliminados. Cada item inclui fID, fName, fCost e deleted.
+
+POST /api/employees
+  Cria um funcionário. Corpo: {"fName":"Nome","fCost":12.5}, em que fCost é
+  um custo não negativo. Devolve o funcionário criado (HTTP 201).
+
+DELETE /api/employees/{fID}
+  Marca o funcionário como eliminado. Registo inexistente ou já eliminado:
+  404.
+
+GET /api/equipment
+  Lista equipamento ativo, por nome. ?includeDeleted=true (ou =1) inclui
+  eliminados. Cada item inclui eqID, eqName, eqCostParado,
+  eqCostFuncionamento e deleted.
+
+POST /api/equipment
+  Regista equipamento. Corpo:
+  {"eqName":"Máquina","eqCostParado":5,"eqCostFuncionamento":20}.
+  Os dois custos são não negativos. Devolve o equipamento criado (HTTP 201).
+
+DELETE /api/equipment/{eqID}
+  Marca o equipamento como eliminado. Registo inexistente ou já eliminado:
+  404.
+
+GET /api/entries?page={n}
+  Lista entradas ativas, da mais recente para a mais antiga. A página começa
+  em 1, é opcional e tem 10 itens. Devolve items, page, pageSize, totalCount
+  e totalPages. Cada item contém entryID, entryDate, custos de funcionários,
+  atividades e equipamento, projectName, clientName e entryObs.
+
+POST /api/entries
+  Cria uma entrada de obra e os respetivos itens, numa operação atómica.
+  Corpo mínimo: {"projectID":1,"entryDate":"2026-01-31"}.
+  Campos opcionais:
+  - entryObs: texto ou null.
+  - activities: lista de {"entryActivDesc":"Descrição",
+    "entryActivCost":12.5}.
+  - employees: lista de {"fID":1,"entryFDuration":2.5}. O custo é calculado
+    usando fCost do funcionário.
+  - equipment: lista de {"eqID":1,"entryEqDurationParado":1,
+    "entryEqDurationFuncionamento":2}. Os custos são calculados com as taxas
+    do equipamento.
+  A data tem de ser válida no formato YYYY-MM-DD; durações e custos são
+  números não negativos. Devolve entryID (HTTP 201).
+
+GET /api/entries/{entryID}/activities
+  Lista atividades ativas da entrada, incluindo descrição e custo.
+
+GET /api/entries/{entryID}/employees
+  Lista funcionários associados à entrada, incluindo duração e custo calculado.
+
+GET /api/entries/{entryID}/equipment
+  Lista equipamentos associados à entrada, incluindo durações e custos de
+  funcionamento e paragem.
+
+DELETE /api/entries/{entryID}
+  Marca a entrada e as atividades, funcionários e equipamentos associados
+  como eliminados. Os dados não são apagados fisicamente.
+
+POST /api/backups
+  Cria uma cópia SQLite consistente na pasta "backups", com nome baseado na
+  data/hora local. Devolve fileName e createdAt (HTTP 201).
+
+DELETE /api/backups?keep={n}
+  Mantém as n cópias mais recentes e elimina as restantes cópias com nomes
+  reconhecidos pelo servidor. keep é obrigatório e deve ser um inteiro não
+  negativo. Devolve o número de ficheiros mantidos e eliminados.
+
+OPTIONS /{rota}
+  Responde a pedidos de preflight CORS para qualquer rota.
+
+Validação e erros
+-----------------
+Campos obrigatórios em falta ou inválidos devolvem normalmente HTTP 400.
+Content-Type diferente de application/json devolve 415. Recursos inexistentes
+devolvem 404; conflitos de base de dados devolvem 409; erros inesperados ou
+de armazenamento devolvem 500. Rotas desconhecidas devolvem 404 e métodos
+não suportados para uma rota conhecida devolvem 405.

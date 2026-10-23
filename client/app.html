@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt">
+    <head>
+        <meta charset="UTF-8">
+        <title>Folha de Obra</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+
+    <body>
+
+        <nav class="windowNavigation" aria-label="Navegação principal">
+            <button type="button" data-window-target="entryListWindow" aria-controls="entryListWindow" aria-pressed="true">Lista de Entradas</button>
+            <button type="button" data-window-target="addEntryWindow" aria-controls="addEntryWindow" aria-pressed="false">Nova Entrada</button>
+            <button type="button" data-window-target="addDataWindow" aria-controls="addDataWindow" aria-pressed="false">Adicionar Dados</button>
+            <button type="button" id="createBackupButton" title="Criar uma cópia de segurança">Criar Backup</button>
+            <span id="backupStatus" class="backupStatus" role="status" aria-live="polite"></span>
+        </nav>
+
+        <div class="window is-active" id="entryListWindow">
+            <h1>Lista de Entradas</h1>
+            <p id="entryListStatus" role="status">A carregar...</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Data</th>
+                        <th>Custo da Mão de Obra (€)</th>
+                        <th>Custo das Atividades (€)</th>
+                        <th>Custo de Equipamentos (€)</th>
+                        <th>Obra</th>
+                        <th>Cliente</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="entryListRows"></tbody>
+            </table>
+            <nav class="entryPagination" aria-label="Paginação de entradas">
+                <button type="button" id="previousEntryPage" disabled>Anterior</button>
+                <span id="entryPageInfo" aria-live="polite"></span>
+                <button type="button" id="nextEntryPage" disabled>Seguinte</button>
+            </nav>
+        </div>
+
+        <div class="window" id="addEntryWindow">
+            <h1>PARTE DIÁRIA</h1>
+
+            <p>
+                <label for="obra">Obra:</label>
+                <select id="obra">
+                    <option value="">Select</option>
+                </select>
+            </p>
+
+            <p>
+                <label for="cliente">Cliente:</label>
+                <input type="text" id="cliente" readonly>
+            </p>
+
+            <p>
+                <label for="data">Data:</label>
+                <input type="date" id="data">
+            </p>
+
+            <hr>
+
+            <h2>Atividades Executadas / Materiais Aplicados:</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Custo (€)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" placeholder="Descrição"></td>
+                        <td><input type="number" min="0" step="any" placeholder="N/A"></td>
+                        <td><button type="button" class="removeTableRow"> - </button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                <button type="button" class="addTableRow"> + </button>
+            </p>
+
+            <hr>
+
+            <h2>Mão de Obra:</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Duração (h)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="number" readonly></td>
+                        <td>
+                            <select>
+                                <option value="">Select</option>
+                            </select>
+                        </td>
+                        <td><input type="number" min="0" step="any" placeholder="N/A"></td>
+                        <td><button type="button" class="removeTableRow"> - </button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                <button type="button" class="addTableRow"> + </button>
+            </p>
+
+            <hr>
+
+            <h2>Equipamento:</h2>
+
+            <table id="equipmentEntryTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Designação</th>
+                        <th>Duração parado (h)</th>
+                        <th>Duração em funcionamento (h)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="number" readonly></td>
+                        <td>
+                            <select>
+                                <option value="">Select</option>
+                            </select>
+                        </td>
+                        <td><input type="number" min="0" step="any" placeholder="0"></td>
+                        <td><input type="number" min="0" step="any" placeholder="0"></td>
+                        <td><button type="button" class="removeTableRow"> - </button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                <button type="button" class="addTableRow"> + </button>
+            </p>
+
+            <hr>
+
+            <h2>Observações:</h2>
+
+            <p>
+                <textarea rows="10" cols="60"></textarea>
+            </p>
+            <p>
+                <button type="button" id="addEntrySaveBtn"> Guardar </button>
+            </p>
+        </div>
+
+        <div class="window" id="addDataWindow">
+            <h1>Adicionar Dados</h1>
+            <div class="dataTabs" role="tablist" aria-label="Tipos de dados">
+                <button type="button" id="projectsDataTab" role="tab" aria-controls="projectsDataPanel" aria-selected="true" data-data-tab="projects">Obras</button>
+                <button type="button" id="clientsDataTab" role="tab" aria-controls="clientsDataPanel" aria-selected="false" data-data-tab="clients">Clientes</button>
+                <button type="button" id="employeesDataTab" role="tab" aria-controls="employeesDataPanel" aria-selected="false" data-data-tab="employees">Funcionários</button>
+                <button type="button" id="equipmentDataTab" role="tab" aria-controls="equipmentDataPanel" aria-selected="false" data-data-tab="equipment">Equipamento</button>
+            </div>
+
+            <section class="dataTabPanel" id="projectsDataPanel" role="tabpanel" aria-labelledby="projectsDataTab" data-data-panel="projects">
+                <form class="dataEntryForm" id="addProjectForm">
+                    <label>Cliente<select id="newProjectClient" required><option value="">Select</option></select></label>
+                    <label>Obra<input name="projectName" type="text" required></label>
+                    <button type="submit">Adicionar obra</button>
+                </form>
+                <p role="status" data-catalog-status="projects"></p>
+                <div class="dataTableContainer"><table>
+                    <thead><tr><th>ID</th><th>Obra</th><th>Cliente</th><th>Custo total (€)</th><th>Ações</th></tr></thead>
+                    <tbody data-catalog-rows="projects"></tbody>
+                </table></div>
+                <div class="dataPagination" data-catalog-pagination="projects">
+                    <button type="button" data-catalog-page="projects" data-page-step="-1" disabled>Anterior</button>
+                    <span data-catalog-page-info="projects"></span>
+                    <button type="button" data-catalog-page="projects" data-page-step="1" disabled>Seguinte</button>
+                </div>
+            </section>
+
+            <section class="dataTabPanel" id="clientsDataPanel" role="tabpanel" aria-labelledby="clientsDataTab" data-data-panel="clients" hidden>
+                <form class="dataEntryForm" id="addClientForm">
+                    <label>Cliente<input name="clientName" type="text" required></label>
+                    <button type="submit">Adicionar cliente</button>
+                </form>
+                <p role="status" data-catalog-status="clients"></p>
+                <div class="dataTableContainer"><table>
+                    <thead><tr><th>ID</th><th>Cliente</th><th>Ações</th></tr></thead>
+                    <tbody data-catalog-rows="clients"></tbody>
+                </table></div>
+                <div class="dataPagination" data-catalog-pagination="clients">
+                    <button type="button" data-catalog-page="clients" data-page-step="-1" disabled>Anterior</button>
+                    <span data-catalog-page-info="clients"></span>
+                    <button type="button" data-catalog-page="clients" data-page-step="1" disabled>Seguinte</button>
+                </div>
+            </section>
+
+            <section class="dataTabPanel" id="employeesDataPanel" role="tabpanel" aria-labelledby="employeesDataTab" data-data-panel="employees" hidden>
+                <form class="dataEntryForm" id="addEmployeeForm">
+                    <label>Funcionário<input name="fName" type="text" required></label>
+                    <label>Custo por hora<input name="fCost" type="number" min="0" step="any" required></label>
+                    <button type="submit">Adicionar funcionário</button>
+                </form>
+                <p role="status" data-catalog-status="employees"></p>
+                <div class="dataTableContainer"><table>
+                    <thead><tr><th>ID</th><th>Funcionário</th><th>Custo por hora</th><th>Ações</th></tr></thead>
+                    <tbody data-catalog-rows="employees"></tbody>
+                </table></div>
+                <div class="dataPagination" data-catalog-pagination="employees">
+                    <button type="button" data-catalog-page="employees" data-page-step="-1" disabled>Anterior</button>
+                    <span data-catalog-page-info="employees"></span>
+                    <button type="button" data-catalog-page="employees" data-page-step="1" disabled>Seguinte</button>
+                </div>
+            </section>
+
+            <section class="dataTabPanel" id="equipmentDataPanel" role="tabpanel" aria-labelledby="equipmentDataTab" data-data-panel="equipment" hidden>
+                <form class="dataEntryForm" id="addEquipmentForm">
+                    <label>Equipamento<input name="eqName" type="text" required></label>
+                    <label>Custo parado (€/h)<input name="eqCostParado" type="number" min="0" step="any" required></label>
+                    <label>Custo em funcionamento (€/h)<input name="eqCostFuncionamento" type="number" min="0" step="any" required></label>
+                    <button type="submit">Adicionar equipamento</button>
+                </form>
+                <p role="status" data-catalog-status="equipment"></p>
+                <div class="dataTableContainer"><table>
+                    <thead><tr><th>ID</th><th>Designação</th><th>Custo parado (€/h)</th><th>Custo em funcionamento (€/h)</th><th>Ações</th></tr></thead>
+                    <tbody data-catalog-rows="equipment"></tbody>
+                </table></div>
+                <div class="dataPagination" data-catalog-pagination="equipment">
+                    <button type="button" data-catalog-page="equipment" data-page-step="-1" disabled>Anterior</button>
+                    <span data-catalog-page-info="equipment"></span>
+                    <button type="button" data-catalog-page="equipment" data-page-step="1" disabled>Seguinte</button>
+                </div>
+            </section>
+        </div>
+
+        <section id="entryPrintDocument" class="printDocument"></section>
+
+        <script src="ui.js"></script>
+        <script src="serverReq.js"></script>
+    </body>
+</html>
