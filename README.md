@@ -60,7 +60,7 @@ ou
 > Substituir 12345 pelo PID correto
 
 ## API
-Consultar `server\API.txt` para a lista completa de rotas, campos JSON e operações.
+Consultar [`server/API.txt`](server/API.txt) para a lista completa de rotas, campos JSON e operações.
 
 ## Base de Dados
-Consultar o schema em `server\SCHEMA.txt`
+Consultar o schema em [`server/SCHEMA.txt`](server/SCHEMA.txt)
