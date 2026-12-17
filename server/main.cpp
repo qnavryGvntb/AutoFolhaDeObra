@@ -4,7 +4,12 @@
 #include <nlohmann/json.hpp>
 #include <sqlite3.h>
 
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <unistd.h>
+#endif
+
 #include <algorithm>
 #include <charconv>
 #include <cctype>
@@ -1005,7 +1010,13 @@ int main() {
 		configuredHost != nullptr && *configuredHost != '\0'
 			? configuredHost
 			: "127.0.0.1";
-	std::cout << "PID: " << GetCurrentProcessId() << '\n';
+
+	#ifdef _WIN32
+		const auto pid = GetCurrentProcessId();
+	#else
+		const auto pid = getpid();
+	#endif
+	std::cout << "PID: " << pid << '\n';
 	std::cout << "HTTP server listening at http://" << host << ':' << port
 			  << " using database " << databasePath << '\n';
 	const bool started = server.listen(host, port);
